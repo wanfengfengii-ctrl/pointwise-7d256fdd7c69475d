@@ -1,0 +1,15 @@
+{
+  "class_id": "青禾周末班",
+  "rows": 2,
+  "cols": 3,
+  "palette": ["蓝", "红"],
+  "partition": [[[0, 0], [0, 1]], [[1, 0], [1, 1]]],
+  "far_wall": [[0, 2], [1, 2]],
+  "seed": [0, 0],
+  "first_request_id": "第一次示范",
+  "second_request_id": "第二次示范",
+  "finish_id": "周末班收课",
+  "empty_class_id": "空场班",
+  "empty_finish_id": "空场班收课",
+  "expected_left_cells": [[0, 0], [1, 0]]
+}
