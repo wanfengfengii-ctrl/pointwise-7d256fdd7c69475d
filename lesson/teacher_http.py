@@ -1,5 +1,6 @@
 import argparse
 
+from dispatch.gate_orders import initialize_gate_orders, issue_gate_order
 from dispatch.orders import initialize_orders, issue_order
 from dispatch.pickup import initialize_pickups, pickup_order
 from dispatch.receipts import initialize_receipt_links
@@ -49,6 +50,11 @@ def handle_teacher_request(connection, projector_port, path, body):
         }
     if path == '/pickup':
         return 200, pickup_order(connection, class_id, text(body.get('order_id'), 'order_id'))
+    if path == '/gate-order':
+        return 200, issue_gate_order(
+            connection, class_id, body.get('request_id'), body.get('view_id'),
+            body.get('edge'), body.get('seed'), body.get('pigment'),
+        )
     if path == '/receipt':
         return 200, query_receipt(
             connection, class_id, text(body.get('request_id'), 'request_id'),
@@ -62,6 +68,7 @@ def serve_teacher(db_path, projector_port, port=0):
         initialize_views(connection)
         initialize_previews(connection)
         initialize_orders(connection)
+        initialize_gate_orders(connection)
         initialize_pickups(connection)
         initialize_receipt_links(connection)
 

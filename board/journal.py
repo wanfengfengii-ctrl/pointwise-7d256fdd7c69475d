@@ -74,6 +74,19 @@ def append_fill(connection, order: OrderPayload, cells):
     return event
 
 
+def append_gate_fill(connection, gate, cells):
+    sequence = current_sequence(connection, gate.class_id) + 1
+    event = FillEvent(
+        gate.class_id, sequence, gate.gate_id, gate.request_id, gate.view_id,
+        gate.pigment, cells, stable_id('receipt', [gate.gate_id, sequence]),
+    )
+    connection.execute(
+        'INSERT INTO board_events VALUES (?, ?, ?, ?, ?)',
+        (gate.class_id, sequence, 'fill', gate.gate_id, json_text(event.as_receipt())),
+    )
+    return event
+
+
 def bind_delivery_identity(connection, order: OrderPayload):
     connection.execute(
         'INSERT INTO delivery_identities VALUES (?, ?, ?, ?)',

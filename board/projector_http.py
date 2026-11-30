@@ -3,6 +3,7 @@ import argparse
 from board.canvas import colors_as_list, initialize_canvas, read_colors
 from board.contours import edit_contour, initialize_contours
 from board.fills import apply_order
+from board.gates import gate_receipt, initialize_gates, present_gate
 from board.journal import initialize_journal, read_first_receipt
 from board.view import capture_view
 from close.archive import initialize_archive
@@ -24,7 +25,14 @@ def handle_projector_request(connection, path, body):
                 view['colors'] = colors_as_list(read_colors(connection, class_id))
         return 200, view
     if path == '/contour':
-        return 200, edit_contour(connection, class_id, body.get('operation_id'), body.get('edge'), body.get('action'))
+        return 200, edit_contour(
+            connection, class_id, body.get('operation_id'), body.get('edge'),
+            body.get('action'), body.get('gate_id'),
+        )
+    if path == '/gate-present':
+        return 200, present_gate(connection, class_id, body.get('gate'))
+    if path == '/gate-receipt':
+        return 200, gate_receipt(connection, class_id, body.get('gate_id'))
     if path == '/apply':
         result = apply_order(connection, class_id, body.get('order'))
         return (409 if result['status'] == 'reproof' else 200), result
@@ -44,6 +52,7 @@ def serve_projector(db_path, port=0):
         initialize_sessions(connection)
         initialize_canvas(connection)
         initialize_contours(connection)
+        initialize_gates(connection)
         initialize_journal(connection)
         initialize_archive(connection)
 
